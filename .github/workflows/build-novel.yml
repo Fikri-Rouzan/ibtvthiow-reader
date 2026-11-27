@@ -118,10 +118,20 @@ jobs:
           LANG: "C.UTF-8"
         run: python tools/create_pdf.py
 
+      # Commit generated archives on every scheduled run
+      - name: Commit Generated Archives
+        if: github.event_name == 'schedule'
+        run: |
+          git config user.name "Fikri-Rouzan"
+          git config user.email "fikrirzn@gmail.com"
+          git add -f novel/*.epub novel/*.pdf
+          git commit --allow-empty -m "chore: update generated novel archives"
+          git push origin "HEAD:${GITHUB_REF}"
+
       # Point the monthly release tag to the latest commit
       - name: Update Release Tag
         run: |
-          git tag -f "${{ steps.release_meta.outputs.tag }}" "$GITHUB_SHA"
+          git tag -f "${{ steps.release_meta.outputs.tag }}" HEAD
           git push -f origin "${{ steps.release_meta.outputs.tag }}"
 
       # Create or overwrite the monthly GitHub Release
